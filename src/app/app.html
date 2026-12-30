@@ -1,0 +1,24 @@
+<div class="layout">
+  <header class="navbar">
+    <a class="brand" routerLink="/">Gestión de Estudiantes</a>
+
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a
+        routerLink="/"
+        routerLinkActive="activo"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Inicio
+      </a>
+      <a routerLink="/estudiantes" routerLinkActive="activo">Estudiantes</a>
+    </nav>
+  </header>
+
+  <main class="contenido">
+    <router-outlet />
+  </main>
+
+  <footer class="footer">
+    © 2026 Gestión de Estudiantes - Todos los derechos reservados
+  </footer>
+</div>

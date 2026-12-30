@@ -1,0 +1,145 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Listado de estudiantes</h1>
+      <p>Administra los estudiantes registrados.</p>
+    </div>
+    <button type="button" class="btn-primary" (click)="abrirNuevo()">
+      + Nuevo estudiante
+    </button>
+  </div>
+
+  @if (mensajeExito()) {
+    <div class="alerta alerta-exito" role="status">
+      <span>{{ mensajeExito() }}</span>
+      <button type="button" class="alerta-cerrar" (click)="limpiarMensajes()">×</button>
+    </div>
+  }
+
+  @if (mensajeError()) {
+    <div class="alerta alerta-error" role="alert">
+      <span>{{ mensajeError() }}</span>
+      <button type="button" class="alerta-cerrar" (click)="limpiarMensajes()">×</button>
+    </div>
+  }
+
+  @if (mostrarFormulario()) {
+    <form
+      class="card form-card"
+      [formGroup]="formEstudiante"
+      (ngSubmit)="guardarEstudiante()"
+      novalidate
+    >
+      <h2>{{ editandoId() !== null ? 'Editar estudiante' : 'Registrar estudiante' }}</h2>
+
+      <div class="form-grid">
+        <div class="campo">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" type="text" formControlName="nombre" placeholder="Ej. Ana" />
+          @if (formEstudiante.controls.nombre.touched && formEstudiante.controls.nombre.invalid) {
+            <small class="error-campo">Ingresa un nombre (mínimo 2 caracteres).</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="apellido">Apellido</label>
+          <input id="apellido" type="text" formControlName="apellido" placeholder="Ej. García" />
+          @if (formEstudiante.controls.apellido.touched && formEstudiante.controls.apellido.invalid) {
+            <small class="error-campo">Ingresa un apellido (mínimo 2 caracteres).</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="correo">Correo</label>
+          <input id="correo" type="email" formControlName="correo" placeholder="ana@ejemplo.edu" />
+          @if (formEstudiante.controls.correo.touched && formEstudiante.controls.correo.invalid) {
+            <small class="error-campo">Ingresa un correo electrónico válido.</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="carrera">Carrera</label>
+          <input id="carrera" type="text" formControlName="carrera" placeholder="Ej. Ingeniería de Software" />
+          @if (formEstudiante.controls.carrera.touched && formEstudiante.controls.carrera.invalid) {
+            <small class="error-campo">Ingresa una carrera (mínimo 2 caracteres).</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="semestre">Semestre</label>
+          <input id="semestre" type="number" min="1" max="12" step="1" formControlName="semestre" />
+          @if (formEstudiante.controls.semestre.touched && formEstudiante.controls.semestre.invalid) {
+            <small class="error-campo">Ingresa un semestre entero entre 1 y 12.</small>
+          }
+        </div>
+      </div>
+
+      <div class="form-acciones">
+        <button type="submit" class="btn-primary" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : editandoId() !== null ? 'Actualizar' : 'Guardar' }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="cancelar()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  }
+
+  <div class="card">
+    <input
+      class="buscador"
+      type="text"
+      placeholder="Buscar estudiante..."
+      [value]="filtro()"
+      (input)="filtro.set($any($event.target).value)"
+    />
+
+    <div class="tabla-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Carrera</th>
+            <th>Semestre</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (cargando()) {
+            <tr>
+              <td colspan="6" class="vacio">Cargando estudiantes...</td>
+            </tr>
+          } @else {
+            @for (item of estudiantesFiltrados(); track item.id) {
+              <tr>
+                <td>{{ item.id }}</td>
+                <td>{{ item.nombre }} {{ item.apellido }}</td>
+                <td>{{ item.correo }}</td>
+                <td>{{ item.carrera }}</td>
+                <td>{{ item.semestre }}</td>
+                <td class="acciones">
+                  <button type="button" class="btn-edit" (click)="editarEstudiante(item)">
+                    Editar
+                  </button>
+                  <button type="button" class="btn-delete" (click)="eliminarEstudiante(item)">
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="vacio">
+                  {{ filtro().trim() ? 'No hay estudiantes que coincidan.' : 'No hay estudiantes registrados.' }}
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="total">Total: {{ estudiantesFiltrados().length }} estudiantes</p>
+  </div>
+</section>
